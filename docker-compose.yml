@@ -1,0 +1,54 @@
+services:
+
+  produtosapi:
+    build:
+      context: .
+      dockerfile: ProdutosApp.API/Dockerfile
+    container_name: produtos_api
+    ports:
+      - "8083:8080"
+    depends_on:
+      - sqlserver
+      - mongodb
+    environment:
+      SQLSERVER_CONNECTIONSTRING: "Server=sqlserver_db,1433;Database=master;User Id=sa;Password=Coti@2025;TrustServerCertificate=True;"
+      MONGODB_CONNECTIONSTRING: "mongodb://admin:admin123@mongodb_db:27017/?authSource=admin"
+      MONGODB_DATABASE: "produtosapp"
+    networks:
+      - cotinet
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver_db
+    restart: always
+    environment:
+      ACCEPT_EULA: "Y"
+      SA_PASSWORD: "Coti@2025"
+    ports:
+      - "1434:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - cotinet
+
+  mongodb:
+    image: mongo:7
+    container_name: mongodb_db
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - cotinet
+
+volumes:
+  sqlserver_data:
+  mongodb_data:
+
+networks:
+  cotinet:
+    driver: bridge
